@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqua Messenger Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="aqua-theme">
+    <!-- Анимированный фон -->
+    <div class="wave-background">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
+    </div>
+
+    <!-- Экран аутентификации -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <div class="logo-icon">🌊</div>
+                    <h1>Aqua Messenger Pro</h1>
+                </div>
+                <p class="tagline">Погрузитесь в океан общения</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">
+                    <i class="fas fa-sign-in-alt"></i>Вход
+                </button>
+                <button class="auth-tab" data-tab="register">
+                    <i class="fas fa-user-plus"></i>Регистрация
+                </button>
+            </div>
+            
+            <div class="auth-content">
+                <!-- Форма входа -->
+                <div id="loginForm" class="auth-form active">
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="loginUsername" placeholder="Имя пользователя" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="loginPassword" placeholder="Пароль" required>
+                    </div>
+                    <button id="loginButton" class="auth-btn wave-btn">
+                        <span class="btn-text">Войти в океан</span>
+                    </button>
+                    <p class="auth-error" id="loginError"></p>
+                </div>
+                
+                <!-- Форма регистрации -->
+                <div id="registerForm" class="auth-form">
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="registerUsername" placeholder="Имя пользователя" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="registerEmail" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="registerPassword" placeholder="Пароль" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="confirmPassword" placeholder="Подтвердите пароль" required>
+                    </div>
+                    <button id="registerButton" class="auth-btn wave-btn">
+                        <span class="btn-text">Начать плавание</span>
+                    </button>
+                    <p class="auth-error" id="registerError"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div id="app" class="app" style="display: none;">
+        <div class="app-container">
+            <!-- Боковая панель -->
+            <div class="sidebar">
+                <!-- Профиль пользователя -->
+                <div class="user-profile">
+                    <div class="profile-main">
+                        <div class="profile-avatar">
+                            <img id="sidebarAvatar" src="" alt="Аватар" style="display: none;">
+                            <div class="avatar-placeholder" id="sidebarAvatarPlaceholder">👤</div>
+                            <div class="online-status active"></div>
+                        </div>
+                        <div class="profile-info">
+                            <span id="sidebarUsername" class="username">Пользователь</span>
+                            <span class="user-status" id="sidebarStatus">🌊 Онлайн</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button id="editProfileBtn" class="action-btn" title="Редактировать профиль">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+<div id="createGroupModal" class="modal">
+    <div class="modal-content medium">
+        <div class="modal-header">
+            <h3><i class="fas fa-users"></i> Создание группы</h3>
+            <button class="close-btn" id="closeCreateGroupModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Название группы</label>
+                <input type="text" id="groupName" class="form-input" placeholder="Введите название группы...">
+            </div>
+            
+            <div class="form-group">
+                <label>Участники</label>
+                <div class="search-group">
+                    <input type="text" id="groupUserSearch" class="form-input" placeholder="Поиск пользователей...">
+                </div>
+                <div class="users-list" id="groupUsersList" style="max-height: 200px; overflow-y: auto; margin-top: 10px;">
+                    <!-- Список пользователей будет здесь -->
+                </div>
+            </div>
+            
+            <div class="selected-users" id="selectedUsers">
+                <h4>Выбранные участники:</h4>
+                <div class="selected-users-list" id="selectedUsersList">
+                    <!-- Выбранные пользователи будут здесь -->
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="createGroupBtn" class="btn-primary">Создать группу</button>
+                <button class="btn-secondary" id="cancelCreateGroup">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно управления группой -->
+<div id="groupSettingsModal" class="modal">
+    <div class="modal-content medium">
+        <div class="modal-header">
+            <h3><i class="fas fa-cog"></i> Настройки группы</h3>
+            <button class="close-btn" id="closeGroupSettingsModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Название группы</label>
+                <input type="text" id="editGroupName" class="form-input">
+            </div>
+            
+            <div class="form-group">
+                <label>Участники</label>
+                <div class="group-members-list" id="groupMembersList">
+                    <!-- Участники группы будут здесь -->
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Добавить участников</label>
+                <div class="search-group">
+                    <input type="text" id="addUserSearch" class="form-input" placeholder="Поиск пользователей...">
+                </div>
+                <div class="users-list" id="addUsersList" style="max-height: 150px; overflow-y: auto; margin-top: 10px;">
+                    <!-- Список пользователей для добавления -->
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="saveGroupSettingsBtn" class="btn-primary">Сохранить изменения</button>
+                <button id="leaveGroupBtn" class="btn-secondary">Покинуть группу</button>
+                <button id="deleteGroupBtn" class="btn-danger" style="background: #ff4444; color: white;">Удалить группу</button>
+            </div>
+        </div>
+    </div>
+</div>
+                <!-- Поиск -->
+                <div class="search-section">
+                    <div class="input-group search-group">
+                        <i class="fas fa-search input-icon"></i>
+                        <input type="text" id="searchUsers" placeholder="Поиск пользователей...">
+                    </div>
+                </div>
+
+                <!-- Список чатов -->
+                <div class="chats-section">
+                    <div class="section-header">
+                        <h3>Чаты</h3>
+                        <button id="newChatBtn" class="icon-btn" title="Новый чат">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="chats-list" id="chatsList">
+                        <!-- Чаты будут здесь -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Основная область чата -->
+            <div class="chat-area">
+                <!-- Заголовок чата -->
+                <div class="chat-header">
+                    <div class="chat-partner-info">
+                        <div class="partner-avatar">
+                            <div class="avatar-placeholder">👤</div>
+                            <div class="status-dot online"></div>
+                        </div>
+                        <div class="partner-details">
+                            <h2 id="chatPartnerName">Aqua Messenger Pro</h2>
+                            <p id="partnerStatus">Выберите чат для начала общения</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Сообщения -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-screen">
+                        <div class="welcome-icon">🌊</div>
+                        <h2>Добро пожаловать в Aqua Messenger Pro!</h2>
+                        <p>Начните общение, выбрав чат из списка слева</p>
+                    </div>
+                </div>
+
+                <!-- Ввод сообщения -->
+                <div class="chat-input-container">
+                    <div class="message-input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Напишите сообщение..." 
+                            rows="1"
+                            maxlength="1000"
+                            disabled
+                        ></textarea>
+                        <button id="sendButton" class="send-btn" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек профиля -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content medium">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> Редактирование профиля</h3>
+                <button class="close-btn" id="closeProfileModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="avatar-upload-section">
+                    <div class="avatar-preview-large">
+                        <img id="profileAvatarPreview" src="" alt="Аватар" style="display: none;">
+                        <div class="avatar-placeholder" id="profileAvatarPlaceholder">👤</div>
+                    </div>
+                    <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                    <button type="button" id="uploadAvatarBtn" class="upload-btn wave-btn">
+                        <i class="fas fa-camera"></i> Выбрать аватар
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="profileUsername" class="form-input" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="profileEmail" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус</label>
+                    <input type="text" id="profileStatus" class="form-input" placeholder="Ваш статус...">
+                </div>
+                
+                <div class="form-group">
+                    <label>О себе</label>
+                    <textarea id="profileBio" class="form-textarea" placeholder="Расскажите о себе..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button id="saveProfileBtn" class="btn-primary">Сохранить изменения</button>
+                    <button id="logoutBtn" class="btn-secondary">Выйти из аккаунта</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
